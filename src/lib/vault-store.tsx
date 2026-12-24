@@ -200,8 +200,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     try {
       const [
         { data: sessionData },
-        { data: coursesData },
-        { data: materialsData },
+        { data: coursesData, error: coursesError },
+        { data: materialsData, error: materialsError },
         { data: pulseData },
         { data: clinicsData },
         { data: requestsData },
@@ -213,6 +213,12 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         supabase.from("study_clinics").select("*").order("created_at", { ascending: false }),
         supabase.from("material_requests").select("*").order("created_at", { ascending: false }),
       ]);
+
+      if (coursesError || materialsError) {
+        // Schema not yet initialized on this Supabase project; keep starter catalog visible
+        loadFromLocal();
+        return;
+      }
 
       if (coursesData && coursesData.length > 0) setCourses(coursesData as Course[]);
       if (materialsData) setMaterials(materialsData as VaultMaterial[]);

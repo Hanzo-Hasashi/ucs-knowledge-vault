@@ -1,6 +1,6 @@
 -- =============================================================================
--- UNZA COMPUTER SCIENCE SOCIETY (UCS) KNOWLEDGE VAULT — INITIAL SEED DATA
--- Run this in Supabase SQL Editor AFTER running supabase/schema.sql
+-- UNZA COMPUTER SCIENCE SOCIETY (UCS) KNOWLEDGE VAULT — COMPLETE SEED DATA
+-- Run AFTER supabase/schema.sql (or just run supabase/setup_all.sql once!)
 -- =============================================================================
 
 -- 1. SEED AUTHENTIC UNZA COMPUTING & INFORMATICS COURSES (YEAR 2, 3 & 4)
@@ -63,7 +63,7 @@ values
   ('CSC 3712', 'Advanced Database Systems', 3, 'Term 2', array['CS','SE','CNIS'], 15, 'Challenging',
    'Storage internals, B+ trees & hash indexing, query processing & join algorithms, cost-based query optimization (EXPLAIN ANALYZE), concurrency control (2PL, MVCC), crash recovery (ARIES), and NoSQL stores.',
    array['CSC 2702', 'CSC 2912'],
-   array['Master B+ tree leftmost-prefix indexing rules and clustering vs secondary index costs.', 'Compare Nested-Loop, Sort-Merge, and Hash Joins with I/O cost formulas.', 'Know EXPLAIN vs EXPLAIN ANALYZE in PostgreSQL.'],
+   array['Master B+ tree leftmost-prefix indexing rules and clustering vs secondary index costs.', 'Compare Nested-Loop, Sort-Merge, and Hash Joins with I/O page cost formulas.', 'Know EXPLAIN vs EXPLAIN ANALYZE in PostgreSQL.'],
    'PostgreSQL labs and Quiz 2 optimization banks are essential preparation.', 'CS-LIB-Y3-B1'),
 
   ('CSC 3742', 'Computer Networks & Information Security', 3, 'Term 2', array['CS','CSE','CNIS'], 15, 'Moderate',
@@ -121,9 +121,79 @@ values
    'High-rigour theory course; weekly practice problems are key.', 'CS-LIB-Y4-B3')
 on conflict (code) do nothing;
 
--- 2. SEED INITIAL VERIFIED ACADEMIC PULSE DROPS
+-- 2. SEED INITIAL VERIFIED ACADEMIC MATERIALS (YEAR 2, 3 & 4)
+insert into public.materials (course_code, title, year_level, academic_year, term, category, exam_type, description, study_preview, file_name, file_size, file_type, streams, uploader_name, status, is_verified, downloads)
+select * from (values
+  ('CSC 2111', 'Computer Organisation & Architecture — Final & Deferred Past Paper Pack', 2, '2024/2025', 'Term 1', 'Past Paper', 'Final Examination',
+   'Compiled UNZA CSC 2111 final and deferred exam questions covering Two''s Complement arithmetic, Boolean K-Map minimization, 16-bit fetch-decode-execute trace tables, and set-associative cache design.',
+   E'THE UNIVERSITY OF ZAMBIA — DEPARTMENT OF COMPUTING AND INFORMATICS\nCSC 2111: COMPUTER ORGANISATION & ARCHITECTURE — REVISION EXTRACT\n\nQ1. Number Systems & Fixed-Point Representation\n  (a) Convert 219.8125 (base 10) to binary and hexadecimal using positional weights.\n  (b) Using 8-bit Two''s Complement, evaluate (-47) + (-95) and explain overflow detection.\n\nQ2. Fetch-Decode-Execute Cycle Simulation\n  Trace PC, IR, MAR, MBR, and AC across 3 full cycles for a 16-bit CPU.\n\nQ3. Cache Mapping: 64 MB RAM, 64 KB 4-way set-associative cache, 32B blocks => 5 offset, 9 index, 12 tag bits.',
+   'CSC2111_2024_2025_Final_PastPaper_Pack.pdf', '1.4 MB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'UCS Academics Coordinator', 'approved', true, 184),
+
+  ('CSC 2912', 'Data Structures & Algorithms — Complete Big-O & Tree Rotations Cheat Sheet', 2, '2025/2026', 'Term 2', 'Cheat Sheet', 'Final Examination',
+   'One-page high-density reference covering sorting complexities, AVL rotation triggers, Binary Heap array indexing, Hash collision resolution, and BFS/DFS pseudocode.',
+   E'CSC 2912 — EXAM QUICK-REFERENCE SHEET (UCS KNOWLEDGE VAULT)\n\nSORTING: Insertion O(n)/O(n^2) | Merge O(n log n) Stable | Quick O(n log n)/O(n^2) | Heap O(n log n) O(1) space.\nAVL ROTATIONS: LL -> Right | RR -> Left | LR -> Left then Right | RL -> Right then Left.\nBINARY HEAP: Parent(i)=floor((i-1)/2), Left=2i+1, Right=2i+2. Build-Heap is O(n)!',
+   'CSC2912_DSA_Master_CheatSheet.pdf', '620 KB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'UCS Academics Coordinator', 'approved', true, 249),
+
+  ('CSC 2702', 'Lab 1 Guide: SQLite vs PostgreSQL vs MySQL + Normalization Walkthrough', 2, '2025/2026', 'Term 2', 'Lab Manual', 'Lab Assessment',
+   'Step-by-step DBMS setup comparison guide alongside worked 1NF -> 2NF -> 3NF -> BCNF decomposition examples tailored to UNZA CSC 2702 labs and tests.',
+   E'CSC 2702 — DBMS COMPARISON & NORMALIZATION GUIDE\n\n1NF: Atomic cells, no repeating groups.\n2NF: 1NF + no partial dependency on composite candidate keys.\n3NF: 2NF + no transitive dependency (non-key -> non-key).\nBCNF: Every non-trivial FD X -> A has X as a superkey.',
+   'CSC2702_DBMS_Lab1_And_Normalization.pdf', '890 KB', 'application/pdf', array['CS','SE','CNIS'], 'Year 2 Class Rep Council', 'approved', true, 162),
+
+  ('CSC 2202', 'Discrete Structures — Proof Templates (Induction, Contradiction & Graph Theory)', 2, '2025/2026', 'Term 1', 'Lecture Notes', 'Test 1',
+   'Structured proof blueprints with worked UNZA tutorial solutions on strong induction, equivalence relations, Pigeonhole Principle, and Euler/Hamilton paths.',
+   E'CSC 2202 — MATHEMATICAL INDUCTION & PROOF BLUEPRINTS\n\n1. State Predicate P(n) -> 2. Base Case(s) -> 3. Inductive Hypothesis -> 4. Inductive Step -> 5. Conclusion.\nHandshaking Lemma: Sum(deg) = 2|E|. Euler Planar Formula: V - E + F = 2.',
+   'CSC2202_Proof_Templates_And_Tutorials.pdf', '1.1 MB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'UCS Peer Tutors', 'approved', true, 138),
+
+  ('CSC 3301', 'Programming Languages & Paradigms — Scoping, Binding & Memory Management Deep Dive', 3, '2025/2026', 'Term 1', 'Lecture Notes', 'Mid-Year Exam',
+   'Comprehensive study guide covering static vs dynamic scoping, closures, referencing environments, stack vs heap segments, RAII, and garbage collection algorithms with exam trap tables.',
+   E'CSC 3301 — MODULE 1 DEEP DIVE\n\nScope (compile-time text visibility) vs Lifetime (runtime storage duration).\nLexical Scoping resolves via enclosing blocks (Python, JS, Java, C, Rust); Dynamic Scoping walks live call stack.\nGC: Ref Counting fails on cycles; Mark-and-Sweep handles cycles; Generational GC exploits weak generational hypothesis.',
+   'CSC3301_Module1_Scoping_And_Memory_DeepDive.pdf', '1.7 MB', 'application/pdf', array['CS','SE'], 'UCS Academics Coordinator', 'approved', true, 217),
+
+  ('CSC 3712', 'Advanced Databases — Indexing, Query Processing & Optimization Solutions Bank', 3, '2025/2026', 'Term 2', 'Marking Scheme', 'Test 2',
+   'Verified explanations for B+ Tree clustering vs secondary indexes, leftmost-prefix composite indexes, Hash/Sort-Merge/Nested-Loop join costs, and PostgreSQL EXPLAIN ANALYZE.',
+   E'CSC 3712 — INDEXING & QUERY OPTIMIZATION SOLUTIONS\n\nClustering Index physically orders data rows on disk (max 1 per table).\nComposite B+ Tree (a,b,c) supports leftmost prefix (a), (a,b), (a,b,c).\nEXPLAIN shows planner cost estimates only; EXPLAIN ANALYZE executes and prints actual row counts & timing.',
+   'CSC3712_Indexing_Optimization_Solutions.pdf', '1.3 MB', 'application/pdf', array['CS','SE','CNIS'], 'UCS Academics Coordinator', 'approved', true, 294),
+
+  ('CSC 3402', 'Operating Systems — 2023 & 2024 Final Examination Papers + Banker''s Algorithm Drill', 3, '2024/2025', 'Term 1', 'Past Paper', 'Final Examination',
+   'Authentic UNZA Operating Systems past exams featuring CPU scheduling Gantt problems, Producer-Consumer semaphore synchronization, Banker''s deadlock avoidance, and LRU paging.',
+   E'CSC 3402 — OPERATING SYSTEMS WORKED DRILL\n\nBanker''s Algorithm: Need = Max - Allocation. Find Finish[i]=false with Need[i] <= Work; update Work += Allocation[i].\nVirtual Memory: Compare FIFO, Optimal, and LRU page faults on 3-frame reference strings.',
+   'CSC3402_2023_2024_FinalExams_And_Drill.pdf', '2.1 MB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'Year 3 Class Rep Council', 'approved', true, 205),
+
+  ('CSC 3612', 'Software Engineering — IEEE SRS Template, UML Diagrams & Design Patterns Pack', 3, '2025/2026', 'Term 2', 'Lab Manual', 'Coursework',
+   'Production-grade IEEE 830 SRS document template plus UML Class/Sequence/Use-Case diagram examples and GoF pattern comparisons for CSC 3612 projects and exams.',
+   E'CSC 3612 — IEEE 830 SRS & DESIGN PATTERNS\n\nFunctional vs Non-Functional requirements (Latency, Availability, RBAC Security).\nGoF Patterns: Singleton, Factory, Builder, Adapter, Facade, Observer, Strategy.',
+   'CSC3612_SRS_Template_UML_Patterns.pdf', '1.5 MB', 'application/pdf', array['CS','SE'], 'UCS Academics Coordinator', 'approved', true, 171),
+
+  ('CSC 4792', 'Data Mining & Warehousing — CRISP-DM, Apriori, Evaluation Metrics & Ethics Pack', 4, '2025/2026', 'Term 2', 'Lecture Notes', 'Final Examination',
+   'Complete revision dossier aligned to UNZA CSC 4792 lectures: KDD vs CRISP-DM, Star vs Snowflake schemas, Apriori itemset pruning, K-Means vs DBSCAN, and ethical data governance.',
+   E'CSC 4792 — DATA MINING REVISION DOSSIER\n\nApriori: Support = P(A u B), Confidence = P(B|A), Lift = Conf / Support(B).\nMetrics: Precision = TP/(TP+FP), Recall = TP/(TP+FN), F1 = 2PR/(P+R).',
+   'CSC4792_DataMining_Revision_Dossier.pdf', '2.4 MB', 'application/pdf', array['CS','SE'], 'UCS Academics Coordinator', 'approved', true, 193),
+
+  ('CSC 4004', 'UNZA 4th-Year Final Year Project (FYP) Dissertation & Defense Playbook', 4, '2026/2027', 'Full Year', 'Project Report', 'Coursework',
+   'Official UCS guide to acing CSC 4004: Proposal structure, LaTeX dissertation template outline, literature matrix method, ethics clearance checklist, and Viva Defense slide blueprint.',
+   E'CSC 4004 — UNZA FYP PROPOSAL TO VIVA PLAYBOOK\n\n1. Measurable problem statement + 3–4 Objectives mapped to Evaluation Metrics.\n2. Viva 10-Slide Structure: Problem, Gap, Architecture, Live Demo/Video, Quantitative Results, Limitations.',
+   'CSC4004_UNZA_FYP_Capstone_Playbook.pdf', '1.9 MB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'UCS Academics Coordinator', 'approved', true, 312),
+
+  ('CSC 4505', 'Distributed Systems — Consensus (Raft/Paxos), Vector Clocks & CAP Exam Pack', 4, '2024/2025', 'Term 2', 'Past Paper', 'Final Examination',
+   '2024 Final Exam questions and worked commentary covering Lamport/Vector clocks, Raft leader election, Two-Phase Commit blocking failure modes, and CAP theorem trade-offs.',
+   E'CSC 4505 — DISTRIBUTED SYSTEMS EXAM COMMENTARY\n\nLamport clocks do NOT detect concurrency (L(a) < L(b) does not imply a -> b); Vector Clocks DO.\n2PC blocks if Coordinator crashes after YES votes; Raft uses Terms + Log Matching.',
+   'CSC4505_Distributed_Systems_2024_Exam.pdf', '1.2 MB', 'application/pdf', array['CS','SE','CSE','CNIS'], 'Year 4 Class Rep Council', 'approved', true, 147),
+
+  ('CSC 4642', 'Cybersecurity, OWASP Top 10 & Zambia Cyber Law Quick Reference', 4, '2025/2026', 'Term 2', 'Cheat Sheet', 'Final Examination',
+   'Concise exam & CTF handbook summarizing OWASP Top 10 exploits and mitigations, NIST Incident Response lifecycle, digital forensics chain-of-custody, and Zambian ICTAZ/ZICTA compliance.',
+   E'CSC 4642 — OWASP TOP 10 & DIGITAL FORENSICS\n\nMitigations: Server-side RBAC/RLS, Parameterized SQL, CSP, TLS 1.3, Argon2id.\nOrder of Volatility (RFC 3227): Registers/Cache -> RAM -> Network -> Disk -> Remote Logs.',
+   'CSC4642_OWASP_Forensics_ZambiaLaw_Sheet.pdf', '780 KB', 'application/pdf', array['CS','CNIS','CSE'], 'UCS Cyber/CTF Squad', 'approved', true, 129),
+
+  ('CSC 4130', 'Artificial Intelligence — A* Search, Alpha-Beta Pruning & Backprop Worked Examples', 4, '2025/2026', 'Term 1', 'Marking Scheme', 'Mid-Year Exam',
+   'Fully worked step-by-step derivations of A* graph search, Alpha-Beta game tree pruning, Naive Bayes classification, and gradient descent weight updates.',
+   E'CSC 4130 — AI WORKED DERIVATIONS\n\nA* f(n) = g(n) + h(n). Admissible => Tree-Search optimal; Consistent => Graph-Search optimal.\nAlpha-Beta: Prune remaining branches immediately whenever alpha >= beta.',
+   'CSC4130_AI_Worked_Derivations.pdf', '1.6 MB', 'application/pdf', array['CS','SE','CSE'], 'UCS Academics Coordinator', 'approved', true, 156)
+) as v(course_code, title, year_level, academic_year, term, category, exam_type, description, study_preview, file_name, file_size, file_type, streams, uploader_name, status, is_verified, downloads)
+where not exists (select 1 from public.materials m where m.title = v.title);
+
+-- 3. SEED WEEKLY ACADEMIC PULSE DROPS
 insert into public.academic_pulse (title, category, summary, action_label, action_url, deadline, published_by, is_pinned)
-values
+select * from (values
   ('Term I Launchpad: UCS Knowledge Vault v1.0 & CS Department Library Audit', 'Department Notice',
    'All 2nd, 3rd, and 4th-year Computing & Informatics courses (CS, SE, CSE, CNIS) are now indexed. Submit missing past papers or lecture packs via the Contribute tab for 24-hour verification.',
    'Submit a Resource', '/contribute', 'Ongoing — Term I 2027', 'UCS Academics Coordinator', true),
@@ -132,15 +202,24 @@ values
    'Explore CSC 2912', '/courses/CSC%202912', 'Friday, 17:00 CAT', 'UCS Academics Coordinator', false),
   ('ICTAZ Student Membership & Barbara Munyati Cisco Academy 2027 Intake', 'Opportunity',
    'Applications open for CCNA 1–3, Cisco CyberOps Associate, and Data Science with Python at the Department of Computing & Informatics.',
-   'View Academic Pathways', '/academics', 'January 31, 2027', 'UCS Academics & Executive Desk', false);
+   'View Academic Pathways', '/academics', 'January 31, 2027', 'UCS Academics & Executive Desk', false),
+  ('Great UCS Tech Debate I — Call for Student Speakers', 'Debate',
+   'Motion: AI Coding Assistants Are Weakening Computer Science Fundamentals in Zambian Universities. Sign up via your Class Rep.',
+   'View Debate Schedule', '/academics#clinics', 'February 12, 2027', 'UCS Academics Coordinator', false)
+) as v(title, category, summary, action_label, action_url, deadline, published_by, is_pinned)
+where not exists (select 1 from public.academic_pulse p where p.title = v.title);
 
--- 3. SEED UPCOMING STUDY CLINICS & DEBATES
+-- 4. SEED UPCOMING STUDY CLINICS & DEBATES
 insert into public.study_clinics (title, course_code, kind, event_date, time_slot, venue, host_name, description, rsvp_count)
-values
+select * from (values
   ('Tooling Bootcamp 101: Git, GitHub, Linux CLI & Clean Lab Submissions', 'CSC 2000', 'Study Clinic',
    'Wed, 20 Jan 2027', '15:00 – 16:30 CAT', 'CS Lab 1 / Great East Road Campus',
    'UCS Academics Coordinator & 4th-Year Mentors',
    'Practical hands-on session covering SSH keys, Git branching, Linux terminal essentials, and formatting technical lab reports.', 42),
+  ('CSC 2111 & CSC 2912 Bottleneck Clinic: Two''s Complement, Cache & Trees', 'CSC 2111', 'Study Clinic',
+   'Wed, 27 Jan 2027', '15:00 – 16:30 CAT', 'NSLT / Natural Sciences Wing',
+   'UCS Senior Peer Tutors',
+   'Worked walkthrough of UNZA''s highest-fail 2nd-year topics: fetch-execute register simulations and binary search tree complexity.', 58),
   ('The Great UCS Tech Debate I: AI Coding Assistants vs CS Fundamentals', null, 'Tech Debate',
    'Fri, 19 Feb 2027', '14:30 – 16:00 CAT', 'New Lecture Theatre (NSLT)',
    'UCS Academics Desk & Faculty Judges',
@@ -148,7 +227,15 @@ values
   ('CSC 3301 & CSC 3712 Deep Dive: Memory Management & PostgreSQL Indexes', 'CSC 3712', 'Exam Bootcamp',
    'Wed, 10 Mar 2027', '15:00 – 17:00 CAT', 'Upper Dining Hall / Lab 2',
    '3rd & 4th Year High Performers',
-   'Pre-CA intensive clinic solving real EXPLAIN ANALYZE optimization plans, B+ tree lookups, and lexical vs dynamic scoping.', 63);
+   'Pre-CA intensive clinic solving real EXPLAIN ANALYZE optimization plans, B+ tree lookups, and lexical vs dynamic scoping.', 63)
+) as v(title, course_code, kind, event_date, time_slot, venue, host_name, description, rsvp_count)
+where not exists (select 1 from public.study_clinics c where c.title = v.title);
 
--- NOTE: To promote your own account to Academics Coordinator after signing up, run:
--- UPDATE public.profiles SET role = 'academics_coordinator' WHERE email = 'your-email@unza.zm';
+-- 5. SEED INITIAL STUDENT REQUESTS
+insert into public.material_requests (requester_name, computer_number, year_level, course_code, request_type, details, status, upvotes)
+select * from (values
+  ('Mwansa Banda', '2024018421', 3, 'CSC 3402', 'Missing Past Paper', 'Looking for 2022 and 2023 Deferred/Supplementary Operating Systems papers with Banker''s Algorithm solutions.', 'in_progress', 14),
+  ('Natasha Phiri', '2025041290', 2, 'CSC 2202', 'Tutoring Clinic', 'Can we schedule an extra Wednesday clinic on Strong Mathematical Induction and Recurrence Relations before Test 1?', 'open', 21),
+  ('Kelvin Sichone', '2023009812', 4, 'CSC 4822', 'Study Notes', 'Need worked LL(1) and SLR(1) parse table construction walkthroughs from last year''s Compiler Construction cohort.', 'open', 9)
+) as v(requester_name, computer_number, year_level, course_code, request_type, details, status, upvotes)
+where not exists (select 1 from public.material_requests r where r.details = v.details);

@@ -237,30 +237,36 @@ alter table public.study_clinics enable row level security;
 alter table public.material_requests enable row level security;
 
 -- Profiles: users read/update own profile; coordinators read all
+drop policy if exists "Profiles readable by owner or coordinator" on public.profiles;
 create policy "Profiles readable by owner or coordinator"
   on public.profiles for select
   using (auth.uid() = id or public.is_coordinator());
 
+drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
 -- Courses: public read; coordinators write
+drop policy if exists "Courses are publicly viewable" on public.courses;
 create policy "Courses are publicly viewable"
   on public.courses for select
   using (true);
 
+drop policy if exists "Coordinators manage courses" on public.courses;
 create policy "Coordinators manage courses"
   on public.courses for all
   using (public.is_coordinator())
   with check (public.is_coordinator());
 
 -- Materials: public reads approved; authenticated users can submit pending; coordinators manage all
+drop policy if exists "Approved materials are publicly viewable" on public.materials;
 create policy "Approved materials are publicly viewable"
   on public.materials for select
   using (status = 'approved' or auth.uid() = uploaded_by or public.is_coordinator());
 
+drop policy if exists "Anyone can submit pending materials" on public.materials;
 create policy "Anyone can submit pending materials"
   on public.materials for insert
   with check (
@@ -268,50 +274,60 @@ create policy "Anyone can submit pending materials"
     or public.is_coordinator()
   );
 
+drop policy if exists "Coordinators update or moderate materials" on public.materials;
 create policy "Coordinators update or moderate materials"
   on public.materials for update
   using (public.is_coordinator())
   with check (public.is_coordinator());
 
+drop policy if exists "Coordinators delete materials" on public.materials;
 create policy "Coordinators delete materials"
   on public.materials for delete
   using (public.is_coordinator());
 
 -- Bookmarks: owner only
+drop policy if exists "Users manage own bookmarks" on public.bookmarks;
 create policy "Users manage own bookmarks"
   on public.bookmarks for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 -- Academic Pulse: public read; coordinators write
+drop policy if exists "Academic pulse is publicly viewable" on public.academic_pulse;
 create policy "Academic pulse is publicly viewable"
   on public.academic_pulse for select
   using (true);
 
+drop policy if exists "Coordinators manage academic pulse" on public.academic_pulse;
 create policy "Coordinators manage academic pulse"
   on public.academic_pulse for all
   using (public.is_coordinator())
   with check (public.is_coordinator());
 
 -- Study Clinics: public read; coordinators write
+drop policy if exists "Study clinics are publicly viewable" on public.study_clinics;
 create policy "Study clinics are publicly viewable"
   on public.study_clinics for select
   using (true);
 
+drop policy if exists "Coordinators manage study clinics" on public.study_clinics;
 create policy "Coordinators manage study clinics"
   on public.study_clinics for all
   using (public.is_coordinator())
   with check (public.is_coordinator());
 
 -- Material Requests: public read & insert; coordinators update/delete
+drop policy if exists "Material requests are publicly viewable" on public.material_requests;
 create policy "Material requests are publicly viewable"
   on public.material_requests for select
   using (true);
 
+drop policy if exists "Students can submit material requests" on public.material_requests;
 create policy "Students can submit material requests"
   on public.material_requests for insert
   with check (status = 'open');
 
+drop policy if exists "Coordinators manage material requests" on public.material_requests;
 create policy "Coordinators manage material requests"
   on public.material_requests for update
   using (public.is_coordinator())
@@ -343,14 +359,17 @@ values (
 )
 on conflict (id) do nothing;
 
+drop policy if exists "Public read access to vault files" on storage.objects;
 create policy "Public read access to vault files"
   on storage.objects for select
   using (bucket_id = 'vault-files');
 
+drop policy if exists "Authenticated users upload vault files" on storage.objects;
 create policy "Authenticated users upload vault files"
   on storage.objects for insert
   with check (bucket_id = 'vault-files' and auth.role() = 'authenticated');
 
+drop policy if exists "Coordinators delete vault files" on storage.objects;
 create policy "Coordinators delete vault files"
   on storage.objects for delete
   using (bucket_id = 'vault-files' and public.is_coordinator());
